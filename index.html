@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Writing Practice Platform — Computer-Delivered</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEMES (Standard Light, Dark Mode, High Contrast)
+       ========================================================================== */
+    :root {
+      --bg-app: #f3f5f8;
+      --bg-header: #1b2a4a;
+      --text-header: #ffffff;
+      --bg-panel: #ffffff;
+      --bg-panel-subtle: #f8fafc;
+      --bg-prompt-box: #f1f5f9;
+      --border-color: #d1d9e6;
+      --border-strong: #94a3b8;
+      --text-primary: #111827;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0f62fe;
+      --accent-hover: #0043ce;
+      --accent-soft: #e8f0fe;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --highlight-bg: #fef08a;
+      --highlight-text: #111827;
+      --divider-bg: #e2e8f0;
+      --divider-hover: #94a3b8;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.12);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-size-base: 15px;
+      --line-height-base: 1.65;
+    }
+
+    /* Dark Mode Theme */
+    [data-theme="dark"] {
+      --bg-app: #0f172a;
+      --bg-header: #020617;
+      --text-header: #f8fafc;
+      --bg-panel: #1e293b;
+      --bg-panel-subtle: #162032;
+      --bg-prompt-box: #0f172a;
+      --border-color: #334155;
+      --border-strong: #475569;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --success: #4ade80;
+      --success-bg: #14532d;
+      --warning: #fbbf24;
+      --warning-bg: #451a03;
+      --danger: #f87171;
+      --danger-bg: #450a0a;
+      --highlight-bg: #ca8a04;
+      --highlight-text: #ffffff;
+      --divider-bg: #334155;
+      --divider-hover: #64748b;
+    }
+
+    /* High Contrast Theme (Authentic CD-IELTS Yellow on Black) */
+    [data-theme="high-contrast"] {
+      --bg-app: #000000;
+      --bg-header: #000000;
+      --text-header: #ffff00;
+      --bg-panel: #000000;
+      --bg-panel-subtle: #0a0a0a;
+      --bg-prompt-box: #111111;
+      --border-color: #ffff00;
+      --border-strong: #ffff00;
+      --text-primary: #ffff00;
+      --text-secondary: #ffff99;
+      --text-muted: #e6e600;
+      --accent: #ffff00;
+      --accent-hover: #ffffff;
+      --accent-soft: #262600;
+      --success: #00ff00;
+      --success-bg: #003300;
+      --warning: #ffaa00;
+      --warning-bg: #332200;
+      --danger: #ff4444;
+      --danger-bg: #330000;
+      --highlight-bg: #00ffff;
+      --highlight-text: #000000;
+      --divider-bg: #ffff00;
+      --divider-hover: #ffffff;
+    }
+
+    /* Text Size Modifiers */
+    [data-size="standard"] { --font-size-base: 15px; }
+    [data-size="large"] { --font-size-base: 18px; }
+    [data-size="xlarge"] { --font-size-base: 21px; }
+
+    /* ==========================================================================
+       2. BASE RESET & LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ==========================================================================
+       3. TOP EXAM HEADER
+       ========================================================================== */
+    .exam-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background-color: var(--bg-header);
+      color: var(--text-header);
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: #e11d48;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    [data-theme="high-contrast"] .brand-badge {
+      background: #ffff00;
+      color: #000000;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .autosave-indicator {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-left: 6px;
+    }
+
+    /* Timer Block */
+    .timer-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 5px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    [data-theme="high-contrast"] .timer-group {
+      border: 1px solid #ffff00;
+      background: #000000;
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 700;
+      min-width: 64px;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .timer-group.timer-warning {
+      background: rgba(220, 38, 38, 0.25);
+      border-color: #f87171;
+      animation: pulseWarning 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseWarning {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+
+    /* Controls & Buttons */
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-panel);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-panel-subtle);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-header);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    [data-theme="high-contrast"] .btn-primary {
+      color: #000000;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      opacity: 0.9;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    .header-select {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-header);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .header-select option {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       4. MAIN SPLIT WORKSPACE
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 260px;
+      min-height: 0;
+      background-color: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .pane-left {
+      width: 48%;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .pane-right {
+      flex: 1;
+    }
+
+    /* Draggable Vertical Splitter */
+    .resizer {
+      width: 8px;
+      background-color: var(--divider-bg);
+      cursor: col-resize;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .resizer::after {
+      content: "";
+      width: 2px;
+      height: 36px;
+      border-left: 1px solid var(--text-muted);
+      border-right: 1px solid var(--text-muted);
+      opacity: 0.6;
+    }
+
+    .resizer:hover, .resizer.dragging {
+      background-color: var(--divider-hover);
+    }
+
+    /* Pane Headers & Scroll Areas */
+    .pane-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      background-color: var(--bg-panel-subtle);
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .pane-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pane-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      font-size: var(--font-size-base);
+      line-height: var(--line-height-base);
+    }
+
+    /* ==========================================================================
+       5. TASK 1 & TASK 2 PROMPT STYLING
+       ========================================================================== */
+    .task-section {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .task-section.active {
+      display: flex;
+    }
+
+    .ielts-instruction {
+      font-style: italic;
+      color: var(--text-secondary);
+      margin: 0 0 14px 0;
+    }
+
+    .prompt-card {
+      background-color: var(--bg-prompt-box);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin: 14px 0;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      line-height: 1.7;
+    }
+
+    .prompt-editor-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: var(--font-size-base);
+      line-height: 1.55;
+      color: var(--text-primary);
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius-sm);
+      resize: vertical;
+    }
+
+    /* Highlighter */
+    .highlight-mark {
+      background-color: var(--highlight-bg);
+      color: var(--highlight-text);
+      padding: 1px 2px;
+      border-radius: 3px;
+    }
+
+    .highlight-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Sample Prompt Selector (Task 2) */
+    .sample-panel {
+      background-color: var(--bg-panel-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sample-panel label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .sample-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-panel);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       6. IMAGE UPLOAD / PASTE ZONE & VIEWER
+       ========================================================================== */
+    .image-dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      background-color: var(--bg-panel-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      margin-top: 14px;
+    }
+
+    .image-dropzone:hover, .image-dropzone.drag-over {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .image-dropzone-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-primary);
+      margin: 8px 0 4px;
+    }
+
+    .image-dropzone-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .image-viewer-wrapper {
+      margin-top: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-panel-subtle);
+      overflow: hidden;
+    }
+
+    .image-viewer-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .image-zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .zoom-level-label {
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 44px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .image-stage {
+      width: 100%;
+      max-height: 440px;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 12px;
+      background: repeating-conic-gradient(rgba(128,128,128,0.06) 0% 25%, transparent 0% 50%) 50% / 16px 16px;
+    }
+
+    .image-stage img {
+      max-width: 100%;
+      height: auto;
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+      border-radius: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       7. RIGHT PANE: STRICT NO-AUTOCORRECT ESSAY EDITOR
+       ========================================================================== */
+    .editor-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      min-height: 0;
+    }
+
+    .essay-textarea {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      padding: 18px 20px;
+      font-family: var(--font-sans);
+      font-size: var(--font-size-base);
+      line-height: 1.75;
+      color: var(--text-primary);
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .essay-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .editor-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .word-count-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .word-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background-color: var(--bg-prompt-box);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .word-badge.target-met {
+      background-color: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .exam-mode-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ==========================================================================
+       8. BOTTOM CD-IELTS NAVIGATION BAR
+       ========================================================================== */
+    .bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 18px;
+      background-color: var(--bg-panel-subtle);
+      border-top: 1px solid var(--border-color);
+      flex-shrink: 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .part-tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .part-tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background-color: var(--bg-panel);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .part-tab:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .part-tab.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    [data-theme="high-contrast"] .part-tab.active {
+      color: #000000;
+    }
+
+    .part-tab-count {
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    .part-tab:not(.active) .part-tab-count {
+      background: var(--bg-prompt-box);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       9. MODALS, LIGHTBOX & TOAST NOTIFICATIONS
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg-panel);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .modal-card.modal-sm {
+      max-width: 440px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-panel-subtle);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-panel-subtle);
+      flex-wrap: wrap;
+    }
+
+    .export-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-prompt-box);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .export-preview-block {
+      background-color: var(--bg-panel-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Fullscreen Image Lightbox */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 150;
+      cursor: zoom-out;
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-overlay img {
+      max-width: 95vw;
+      max-height: 92vh;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      right: 20px;
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE & PRINT STYLES
+       ========================================================================== */
+    @media (max-width: 860px) {
+      .workspace {
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .pane-left {
+        width: 100% !important;
+        min-height: 42vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .pane-right {
+        min-height: 48vh;
+      }
+      .resizer {
+        display: none;
+      }
+    }
+
+    /* Clean Print / Save as PDF Layout */
+    @media print {
+      body, html {
+        overflow: visible !important;
+        height: auto !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .app-shell, .lightbox-overlay, .toast {
+        display: none !important;
+      }
+      .modal-overlay.open {
+        position: static !important;
+        background: none !important;
+        display: block !important;
+        padding: 0 !important;
+      }
+      .modal-card {
+        max-width: 100% !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .modal-header button, .modal-footer {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light" data-size="standard">
+
+  <div class="app-shell">
+    <!-- ==================== TOP EXAM HEADER ==================== -->
+    <header class="exam-header">
+      <div class="brand-group">
+        <span class="brand-badge">IELTS</span>
+        <div>
+          <div class="brand-title">Academic Writing Practice</div>
+          <span class="autosave-indicator" id="autosaveStatus">Auto-save ready</span>
+        </div>
+      </div>
+
+      <!-- Countdown Timer -->
+      <div class="timer-group" id="timerGroup" aria-label="Exam Timer">
+        <select id="timerPreset" class="header-select" title="Select Timer Duration">
+          <option value="3600">60 min (Full Test)</option>
+          <option value="1200">20 min (Task 1)</option>
+          <option value="2400">40 min (Task 2)</option>
+        </select>
+        <div class="timer-display" id="timerDisplay">60:00</div>
+        <button type="button" class="btn btn-header" id="timerToggleBtn">Start</button>
+        <button type="button" class="btn btn-header" id="timerResetBtn">Reset</button>
+      </div>
+
+      <!-- Appearance & Exam Actions -->
+      <div class="header-controls">
+        <select id="textSizeSelect" class="header-select" title="Text Size">
+          <option value="standard">Text: Standard</option>
+          <option value="large">Text: Large</option>
+          <option value="xlarge">Text: Extra Large</option>
+        </select>
+
+        <select id="themeSelect" class="header-select" title="Color Theme">
+          <option value="light">Theme: Standard</option>
+          <option value="dark">Theme: Dark</option>
+          <option value="high-contrast">Theme: High Contrast</option>
+        </select>
+
+        <button type="button" class="btn btn-header" id="resetAllBtn">Reset All</button>
+        <button type="button" class="btn btn-primary btn-sm" id="finishExportBtn">Finish &amp; Export</button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN SPLIT WORKSPACE ==================== -->
+    <main class="workspace" id="workspace">
+
+      <!-- LEFT PANE: QUESTION / PROMPT / IMAGE -->
+      <section class="pane pane-left" id="leftPane">
+
+        <!-- PART 1 (WRITING TASK 1) LEFT PANE -->
+        <div class="task-section active" id="task1Left">
+          <div class="pane-toolbar">
+            <div class="pane-title">
+              <span>Writing Task 1</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="t1ToggleEditBtn">Edit Prompt</button>
+            </div>
+          </div>
+
+          <div class="pane-content">
+            <p class="ielts-instruction">You should spend about 20 minutes on this task.</p>
+
+            <!-- Locked Exam View for Task 1 Prompt -->
+            <div class="prompt-card" id="t1PromptDisplay"></div>
+
+            <!-- Editable View for Task 1 Prompt -->
+            <div id="t1PromptEditorWrap" style="display:none; margin:14px 0;">
+              <textarea
+                id="t1PromptInput"
+                class="prompt-editor-textarea"
+                placeholder="Type or paste the Writing Task 1 question prompt here..."
+              ></textarea>
+            </div>
+
+            <p class="ielts-instruction">Write at least 150 words.</p>
+
+            <!-- Task 1 Image Upload / Paste Zone -->
+            <input type="file" id="t1FileInput" accept="image/*" hidden />
+
+            <div class="image-dropzone" id="t1Dropzone" tabindex="0" role="button" aria-label="Upload or paste Task 1 chart or diagram">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <div class="image-dropzone-title">Paste (Ctrl+V / Cmd+V), Drop, or Click to Upload Chart / Diagram</div>
+              <div class="image-dropzone-sub">Supports PNG, JPG, WebP screenshots of graphs, tables, maps, or processes</div>
+            </div>
+
+            <!-- Task 1 Image Viewer -->
+            <div class="image-viewer-wrapper" id="t1ImageViewer" style="display:none;">
+              <div class="image-viewer-controls">
+                <div class="image-zoom-group">
+                  <button type="button" class="btn btn-sm" id="t1ZoomOutBtn" title="Zoom Out">−</button>
+                  <span class="zoom-level-label" id="t1ZoomLabel">100%</span>
+                  <button type="button" class="btn btn-sm" id="t1ZoomInBtn" title="Zoom In">+</button>
+                  <button type="button" class="btn btn-sm" id="t1ZoomResetBtn">Reset</button>
+                </div>
+                <div class="image-zoom-group">
+                  <button type="button" class="btn btn-sm" id="t1FullscreenBtn">Fullscreen</button>
+                  <button type="button" class="btn btn-sm" id="t1ReplaceImgBtn">Replace</button>
+                  <button type="button" class="btn btn-sm" id="t1RemoveImgBtn">Remove</button>
+                </div>
+              </div>
+              <div class="image-stage">
+                <img id="t1ImageEl" alt="Writing Task 1 Visual Problem" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART 2 (WRITING TASK 2) LEFT PANE -->
+        <div class="task-section" id="task2Left">
+          <div class="pane-toolbar">
+            <div class="pane-title">
+              <span>Writing Task 2</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="t2ToggleEditBtn">Edit / Load Sample</button>
+            </div>
+          </div>
+
+          <div class="pane-content">
+            <!-- Edit / Sample Selector Panel (hidden in locked Exam View) -->
+            <div id="t2EditPanel" style="display:none;">
+              <div class="sample-panel">
+                <label for="t2SampleSelect">Load Realistic IELTS Task 2 Sample Prompt</label>
+                <select id="t2SampleSelect" class="sample-select">
+                  <option value="">-- Choose a sample prompt by essay type --</option>
+                  <option value="0">1. Opinion (Agree/Disagree) — Remote Work &amp; City Living</option>
+                  <option value="1">2. Discussion (Both Views) — University Education vs. Practical Skills</option>
+                  <option value="2">3. Advantages / Disadvantages — Cashless Societies</option>
+                  <option value="3">4. Problem / Solution — Urban Traffic Congestion</option>
+                  <option value="4">5. Two-Part Question — Social Media &amp; News Consumption</option>
+                  <option value="5">6. Opinion (Positive/Negative) — Artificial Intelligence in Schools</option>
+                </select>
+              </div>
+
+              <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase;">
+                  Custom Task 2 Prompt Text
+                </label>
+                <textarea
+                  id="t2PromptInput"
+                  class="prompt-editor-textarea"
+                  placeholder="Type or paste your custom Writing Task 2 prompt here..."
+                ></textarea>
+              </div>
+
+              <!-- Optional Image Upload for Task 2 -->
+              <input type="file" id="t2FileInput" accept="image/*" hidden />
+              <div class="image-dropzone" id="t2Dropzone" style="padding:14px; margin-bottom:14px;" tabindex="0" role="button">
+                <div class="image-dropzone-title" style="margin:0 0 2px;">Optional: Paste or Upload Image of Task 2 Prompt</div>
+                <div class="image-dropzone-sub">Useful if you have a screenshot of an essay question</div>
+              </div>
+            </div>
+
+            <!-- Authentic CD-IELTS Task 2 Layout -->
+            <p class="ielts-instruction">You should spend about 40 minutes on this task.</p>
+            <p class="ielts-instruction" style="margin-bottom:10px;">Write about the following topic:</p>
+
+            <!-- Highlightable Prompt Box -->
+            <div class="prompt-card" id="t2PromptDisplay" title="Select text to highlight keywords"></div>
+
+            <!-- Highlight Controls (visible in locked Exam View) -->
+            <div class="highlight-hint" id="t2HighlightControls">
+              <span>Tip: Select any text in the box above and click Highlight to mark keywords.</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" id="t2HighlightBtn">Highlight Selection</button>
+                <button type="button" class="btn btn-sm" id="t2ClearHighlightBtn">Clear Highlights</button>
+              </div>
+            </div>
+
+            <!-- Optional Task 2 Image Viewer -->
+            <div class="image-viewer-wrapper" id="t2ImageViewer" style="display:none; margin-bottom:14px;">
+              <div class="image-viewer-controls">
+                <span style="font-size:12px; font-weight:600; color:var(--text-secondary);">Attached Prompt Image</span>
+                <div class="image-zoom-group">
+                  <button type="button" class="btn btn-sm" id="t2FullscreenBtn">Fullscreen</button>
+                  <button type="button" class="btn btn-sm" id="t2RemoveImgBtn">Remove</button>
+                </div>
+              </div>
+              <div class="image-stage">
+                <img id="t2ImageEl" alt="Writing Task 2 Prompt Image" />
+              </div>
+            </div>
+
+            <p class="ielts-instruction" style="margin-top:16px;">
+              Give reasons for your answer and include any relevant examples from your own knowledge or experience.
+            </p>
+            <p class="ielts-instruction">Write at least 250 words.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DRAGGABLE VERTICAL DIVIDER -->
+      <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="Resize split panes"></div>
+
+      <!-- RIGHT PANE: ESSAY WRITING AREA -->
+      <section class="pane pane-right" id="rightPane">
+
+        <!-- TASK 1 WRITING AREA -->
+        <div class="task-section active" id="task1Right">
+          <div class="pane-toolbar">
+            <div class="pane-title">Task 1 Response</div>
+            <span class="exam-mode-pill">Spellcheck &amp; Autocorrect Disabled</span>
+          </div>
+          <div class="editor-container">
+            <textarea
+              id="t1Essay"
+              class="essay-textarea"
+              placeholder="Write your Task 1 response here..."
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"
+              autocomplete="off"
+              data-gramm="false"
+              data-gramm_editor="false"
+              data-enable-grammarly="false"
+            ></textarea>
+            <div class="editor-footer">
+              <div class="word-count-box">
+                <span>Words:</span>
+                <span class="word-badge" id="t1WordBadge">0 / 150 min</span>
+              </div>
+              <span class="exam-mode-pill" id="t1StatusNote">Target: at least 150 words</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TASK 2 WRITING AREA -->
+        <div class="task-section" id="task2Right">
+          <div class="pane-toolbar">
+            <div class="pane-title">Task 2 Response</div>
+            <span class="exam-mode-pill">Spellcheck &amp; Autocorrect Disabled</span>
+          </div>
+          <div class="editor-container">
+            <textarea
+              id="t2Essay"
+              class="essay-textarea"
+              placeholder="Write your Task 2 essay here..."
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"
+              autocomplete="off"
+              data-gramm="false"
+              data-gramm_editor="false"
+              data-enable-grammarly="false"
+            ></textarea>
+            <div class="editor-footer">
+              <div class="word-count-box">
+                <span>Words:</span>
+                <span class="word-badge" id="t2WordBadge">0 / 250 min</span>
+              </div>
+              <span class="exam-mode-pill" id="t2StatusNote">Target: at least 250 words</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- ==================== BOTTOM CD-IELTS NAVIGATION BAR ==================== -->
+    <footer class="bottom-nav">
+      <div class="part-tabs" role="tablist" aria-label="Writing Tasks">
+        <button type="button" class="part-tab active" id="tabTask1" role="tab" aria-selected="true">
+          <span>Part 1: Writing Task 1</span>
+          <span class="part-tab-count" id="navT1Count">0 words</span>
+        </button>
+        <button type="button" class="part-tab" id="tabTask2" role="tab" aria-selected="false">
+          <span>Part 2: Writing Task 2</span>
+          <span class="part-tab-count" id="navT2Count">0 words</span>
+        </button>
+      </div>
+      <div style="font-size:12px; color:var(--text-muted);">
+        Computer-Delivered IELTS Simulator • All work saved locally
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== FINISH & EXPORT MODAL ==================== -->
+  <div class="modal-overlay" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="exportModalTitle">Exam Summary &amp; Export</h2>
+        <button type="button" class="btn btn-sm" id="closeExportModalBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-summary-grid">
+          <div class="stat-card">
+            <div class="stat-label">Task 1 Word Count</div>
+            <div class="stat-value" id="expT1Words">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Task 2 Word Count</div>
+            <div class="stat-value" id="expT2Words">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Time Elapsed</div>
+            <div class="stat-value" id="expTimeElapsed">00:00</div>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 8px; font-size:15px;">Writing Task 1 Response</h3>
+        <div class="export-preview-block" id="expT1Preview"></div>
+
+        <h3 style="margin:0 0 8px; font-size:15px;">Writing Task 2 Response</h3>
+        <div class="export-preview-block" id="expT2Preview"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="copyAllBtn">Copy All</button>
+        <button type="button" class="btn" id="downloadTxtBtn">Download .txt</button>
+        <button type="button" class="btn btn-primary" id="printPdfBtn">Print / Save as PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM RESET CONFIRMATION MODAL ==================== -->
+  <div class="modal-overlay" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="resetModalTitle">Reset Practice Session?</h2>
+        <button type="button" class="btn btn-sm" id="closeResetModalBtn">Cancel</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; line-height:1.6;">
+          This will permanently clear both essays, custom prompts, uploaded images, highlights, and reset the timer. Are you sure you want to continue?
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="cancelResetBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmResetBtn">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN IMAGE LIGHTBOX ==================== -->
+  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-label="Fullscreen image preview">
+    <img id="lightboxImg" alt="Fullscreen preview" />
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       IELTS WRITING PRACTICE PLATFORM — APPLICATION LOGIC
+       ========================================================================== */
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "ielts_cd_writing_state_v1";
+
+      // Default Prompts
+      const DEFAULT_T1_PROMPT =
+        "The chart below shows the percentage of households in owned and rented accommodation in England and Wales between 1918 and 2011.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.";
+
+      const TASK2_SAMPLES = [
+        "Many people now work remotely from home rather than commuting to an office. As a result, some believe that large cities will become less important in the future.\n\nTo what extent do you agree or disagree with this view?",
+        "Some people believe that universities should focus on providing academic knowledge, while others think they should prepare students with practical skills for specific careers.\n\nDiscuss both these views and give your own opinion.",
+        "In many countries, people are increasingly using digital payments instead of physical cash.\n\nDo the advantages of a cashless society outweigh the disadvantages?",
+        "Traffic congestion has become a major issue in many large cities around the world.\n\nWhat are the main causes of this problem, and what measures can governments and individuals take to solve it?",
+        "More and more people today get their news from social media platforms rather than traditional newspapers or television.\n\nWhy is this happening? Is this a positive or negative development?",
+        "Artificial intelligence tools are becoming increasingly common in schools and universities.\n\nDo you think this is a positive or negative development for education?"
+      ];
+
+      // Application State
+      let state = {
+        activeTask: 1,
+        theme: "light",
+        textSize: "standard",
+        t1Prompt: DEFAULT_T1_PROMPT,
+        t1Essay: "",
+        t1Image: "",
+        t1EditMode: false,
+        t2Prompt: TASK2_SAMPLES[0],
+        t2PromptHTML: "",
+        t2Essay: "",
+        t2Image: "",
+        t2EditMode: false,
+        timerDuration: 3600,
+        timerRemaining: 3600,
+        timerRunning: false
+      };
+
+      let timerInterval = null;
+      let t1Zoom = 1;
+      let toastTimeout = null;
+
+      // DOM Elements
+      const el = {
+        body: document.body,
+        autosaveStatus: document.getElementById("autosaveStatus"),
+        timerGroup: document.getElementById("timerGroup"),
+        timerPreset: document.getElementById("timerPreset"),
+        timerDisplay: document.getElementById("timerDisplay"),
+        timerToggleBtn: document.getElementById("timerToggleBtn"),
+        timerResetBtn: document.getElementById("timerResetBtn"),
+        textSizeSelect: document.getElementById("textSizeSelect"),
+        themeSelect: document.getElementById("themeSelect"),
+        resetAllBtn: document.getElementById("resetAllBtn"),
+        finishExportBtn: document.getElementById("finishExportBtn"),
+
+        // Split Pane
+        workspace: document.getElementById("workspace"),
+        leftPane: document.getElementById("leftPane"),
+        resizer: document.getElementById("resizer"),
+
+        // Tabs & Sections
+        tabTask1: document.getElementById("tabTask1"),
+        tabTask2: document.getElementById("tabTask2"),
+        navT1Count: document.getElementById("navT1Count"),
+        navT2Count: document.getElementById("navT2Count"),
+        task1Left: document.getElementById("task1Left"),
+        task1Right: document.getElementById("task1Right"),
+        task2Left: document.getElementById("task2Left"),
+        task2Right: document.getElementById("task2Right"),
+
+        // Task 1
+        t1ToggleEditBtn: document.getElementById("t1ToggleEditBtn"),
+        t1PromptDisplay: document.getElementById("t1PromptDisplay"),
+        t1PromptEditorWrap: document.getElementById("t1PromptEditorWrap"),
+        t1PromptInput: document.getElementById("t1PromptInput"),
+        t1FileInput: document.getElementById("t1FileInput"),
+        t1Dropzone: document.getElementById("t1Dropzone"),
+        t1ImageViewer: document.getElementById("t1ImageViewer"),
+        t1ImageEl: document.getElementById("t1ImageEl"),
+        t1ZoomOutBtn: document.getElementById("t1ZoomOutBtn"),
+        t1ZoomInBtn: document.getElementById("t1ZoomInBtn"),
+        t1ZoomResetBtn: document.getElementById("t1ZoomResetBtn"),
+        t1ZoomLabel: document.getElementById("t1ZoomLabel"),
+        t1FullscreenBtn: document.getElementById("t1FullscreenBtn"),
+        t1ReplaceImgBtn: document.getElementById("t1ReplaceImgBtn"),
+        t1RemoveImgBtn: document.getElementById("t1RemoveImgBtn"),
+        t1Essay: document.getElementById("t1Essay"),
+        t1WordBadge: document.getElementById("t1WordBadge"),
+
+        // Task 2
+        t2ToggleEditBtn: document.getElementById("t2ToggleEditBtn"),
+        t2EditPanel: document.getElementById("t2EditPanel"),
+        t2SampleSelect: document.getElementById("t2SampleSelect"),
+        t2PromptInput: document.getElementById("t2PromptInput"),
+        t2PromptDisplay: document.getElementById("t2PromptDisplay"),
+        t2HighlightControls: document.getElementById("t2HighlightControls"),
+        t2HighlightBtn: document.getElementById("t2HighlightBtn"),
+        t2ClearHighlightBtn: document.getElementById("t2ClearHighlightBtn"),
+        t2FileInput: document.getElementById("t2FileInput"),
+        t2Dropzone: document.getElementById("t2Dropzone"),
+        t2ImageViewer: document.getElementById("t2ImageViewer"),
+        t2ImageEl: document.getElementById("t2ImageEl"),
+        t2FullscreenBtn: document.getElementById("t2FullscreenBtn"),
+        t2RemoveImgBtn: document.getElementById("t2RemoveImgBtn"),
+        t2Essay: document.getElementById("t2Essay"),
+        t2WordBadge: document.getElementById("t2WordBadge"),
+
+        // Modals & Lightbox
+        exportModal: document.getElementById("exportModal"),
+        closeExportModalBtn: document.getElementById("closeExportModalBtn"),
+        expT1Words: document.getElementById("expT1Words"),
+        expT2Words: document.getElementById("expT2Words"),
+        expTimeElapsed: document.getElementById("expTimeElapsed"),
+        expT1Preview: document.getElementById("expT1Preview"),
+        expT2Preview: document.getElementById("expT2Preview"),
+        copyAllBtn: document.getElementById("copyAllBtn"),
+        downloadTxtBtn: document.getElementById("downloadTxtBtn"),
+        printPdfBtn: document.getElementById("printPdfBtn"),
+
+        resetModal: document.getElementById("resetModal"),
+        closeResetModalBtn: document.getElementById("closeResetModalBtn"),
+        cancelResetBtn: document.getElementById("cancelResetBtn"),
+        confirmResetBtn: document.getElementById("confirmResetBtn"),
+
+        lightbox: document.getElementById("lightbox"),
+        lightboxImg: document.getElementById("lightboxImg"),
+        toast: document.getElementById("toast")
+      };
+
+      /* ------------------------------------------------------------------------
+         UTILITY FUNCTIONS
+         ------------------------------------------------------------------------ */
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.toast.classList.remove("show");
+        }, 2600);
+      }
+
+      /**
+       * Standard IELTS word counting: splits by whitespace and ignores empty tokens.
+       */
+      function countWords(text) {
+        if (!text) return 0;
+        const trimmed = text.trim();
+        if (!trimmed) return 0;
+        return trimmed.split(/\s+/).length;
+      }
+
+      function formatTime(totalSeconds) {
+        const safe = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(safe / 60);
+        const secs = safe % 60;
+        return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+      }
+
+      /* ------------------------------------------------------------------------
+         PERSISTENCE (localStorage with safe quota error handling)
+         ------------------------------------------------------------------------ */
+      function saveState() {
+        try {
+          const payload = { ...state, timerRunning: false };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          el.autosaveStatus.textContent = "Saved locally";
+        } catch (err) {
+          // If an uploaded image exceeds localStorage quota, save text-only state
+          try {
+            const fallback = { ...state, t1Image: "", t2Image: "", timerRunning: false };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
+            el.autosaveStatus.textContent = "Text saved (image too large for storage)";
+          } catch (e) {
+            el.autosaveStatus.textContent = "Auto-save unavailable";
+          }
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, timerRunning: false };
+        } catch (err) {
+          console.error("Failed to load saved state:", err);
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         UI RENDERING
+         ------------------------------------------------------------------------ */
+      function renderWordCounts() {
+        const c1 = countWords(state.t1Essay);
+        const c2 = countWords(state.t2Essay);
+
+        el.t1WordBadge.textContent = `${c1} / 150 min`;
+        el.t1WordBadge.classList.toggle("target-met", c1 >= 150);
+        el.navT1Count.textContent = `${c1} words`;
+
+        el.t2WordBadge.textContent = `${c2} / 250 min`;
+        el.t2WordBadge.classList.toggle("target-met", c2 >= 250);
+        el.navT2Count.textContent = `${c2} words`;
+      }
+
+      function renderActiveTask() {
+        const isT1 = state.activeTask === 1;
+        el.task1Left.classList.toggle("active", isT1);
+        el.task1Right.classList.toggle("active", isT1);
+        el.task2Left.classList.toggle("active", !isT1);
+        el.task2Right.classList.toggle("active", !isT1);
+
+        el.tabTask1.classList.toggle("active", isT1);
+        el.tabTask1.setAttribute("aria-selected", String(isT1));
+        el.tabTask2.classList.toggle("active", !isT1);
+        el.tabTask2.setAttribute("aria-selected", String(!isT1));
+      }
+
+      function renderTask1Prompt() {
+        el.t1PromptDisplay.textContent = state.t1Prompt;
+        el.t1PromptInput.value = state.t1Prompt;
+        el.t1PromptDisplay.style.display = state.t1EditMode ? "none" : "block";
+        el.t1PromptEditorWrap.style.display = state.t1EditMode ? "block" : "none";
+        el.t1ToggleEditBtn.textContent = state.t1EditMode ? "Lock Prompt (Exam View)" : "Edit Prompt";
+      }
+
+      function renderTask1Image() {
+        if (state.t1Image) {
+          el.t1ImageEl.src = state.t1Image;
+          el.t1ImageViewer.style.display = "block";
+          el.t1Dropzone.style.display = "none";
+          applyT1Zoom();
+        } else {
+          el.t1ImageEl.removeAttribute("src");
+          el.t1ImageViewer.style.display = "none";
+          el.t1Dropzone.style.display = "block";
+        }
+      }
+
+      function applyT1Zoom() {
+        el.t1ImageEl.style.transform = `scale(${t1Zoom})`;
+        el.t1ZoomLabel.textContent = `${Math.round(t1Zoom * 100)}%`;
+      }
+
+      function renderTask2Prompt() {
+        el.t2PromptInput.value = state.t2Prompt;
+        if (state.t2PromptHTML) {
+          el.t2PromptDisplay.innerHTML = state.t2PromptHTML;
+        } else {
+          el.t2PromptDisplay.textContent = state.t2Prompt;
+        }
+
+        el.t2EditPanel.style.display = state.t2EditMode ? "block" : "none";
+        el.t2HighlightControls.style.display = state.t2EditMode ? "none" : "flex";
+        el.t2ToggleEditBtn.textContent = state.t2EditMode ? "Lock Prompt (Exam View)" : "Edit / Load Sample";
+      }
+
+      function renderTask2Image() {
+        if (state.t2Image) {
+          el.t2ImageEl.src = state.t2Image;
+          el.t2ImageViewer.style.display = "block";
+        } else {
+          el.t2ImageEl.removeAttribute("src");
+          el.t2ImageViewer.style.display = "none";
+        }
+      }
+
+      function renderTimer() {
+        el.timerDisplay.textContent = formatTime(state.timerRemaining);
+        el.timerToggleBtn.textContent = state.timerRunning ? "Pause" : "Start";
+        const isLow = state.timerRemaining > 0 && state.timerRemaining <= 300;
+        el.timerGroup.classList.toggle("timer-warning", isLow);
+      }
+
+      function renderThemeAndSize() {
+        el.body.setAttribute("data-theme", state.theme);
+        el.body.setAttribute("data-size", state.textSize);
+        el.themeSelect.value = state.theme;
+        el.textSizeSelect.value = state.textSize;
+      }
+
+      function renderAll() {
+        renderThemeAndSize();
+        renderActiveTask();
+        renderTask1Prompt();
+        renderTask1Image();
+        renderTask2Prompt();
+        renderTask2Image();
+        el.t1Essay.value = state.t1Essay;
+        el.t2Essay.value = state.t2Essay;
+        el.timerPreset.value = String(state.timerDuration);
+        renderWordCounts();
+        renderTimer();
+      }
+
+      /* ------------------------------------------------------------------------
+         TIMER CONTROLS
+         ------------------------------------------------------------------------ */
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        state.timerRunning = false;
+        renderTimer();
+      }
+
+      function toggleTimer() {
+        if (state.timerRunning) {
+          stopTimer();
+          saveState();
+        } else {
+          if (state.timerRemaining <= 0) {
+            state.timerRemaining = state.timerDuration;
+          }
+          state.timerRunning = true;
+          renderTimer();
+          timerInterval = setInterval(() => {
+            if (state.timerRemaining > 0) {
+              state.timerRemaining -= 1;
+              renderTimer();
+              if (state.timerRemaining === 300) {
+                showToast("5 minutes remaining!");
+              }
+              if (state.timerRemaining === 0) {
+                stopTimer();
+                showToast("Time is up! You can now review and export your essays.");
+              }
+            }
+          }, 1000);
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         IMAGE LOADING (File Picker, Drag & Drop, Global Clipboard Paste)
+         ------------------------------------------------------------------------ */
+      function handleImageFile(file, targetTask) {
+        if (!file || !file.type.startsWith("image/")) {
+          showToast("Please select a valid image file.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          if (targetTask === 1) {
+            state.t1Image = e.target.result;
+            t1Zoom = 1;
+            renderTask1Image();
+            showToast("Task 1 image loaded.");
+          } else {
+            state.t2Image = e.target.result;
+            renderTask2Image();
+            showToast("Task 2 image loaded.");
+          }
+          saveState();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Global paste handler: intercepts image pastes without breaking normal text paste
+      document.addEventListener("paste", function (e) {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf("image") !== -1) {
+            const file = items[i].getAsFile();
+            if (file) {
+              e.preventDefault();
+              handleImageFile(file, state.activeTask);
+              return;
+            }
+          }
+        }
+      });
+
+      function setupDropzone(dropzoneEl, fileInputEl, targetTask) {
+        dropzoneEl.addEventListener("click", () => fileInputEl.click());
+        dropzoneEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fileInputEl.click();
+          }
+        });
+
+        fileInputEl.addEventListener("change", (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleImageFile(e.target.files[0], targetTask);
+            fileInputEl.value = "";
+          }
+        });
+
+        ["dragenter", "dragover"].forEach((evt) => {
+          dropzoneEl.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropzoneEl.classList.add("drag-over");
+          });
+        });
+
+        ["dragleave", "drop"].forEach((evt) => {
+          dropzoneEl.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropzoneEl.classList.remove("drag-over");
+          });
+        });
+
+        dropzoneEl.addEventListener("drop", (e) => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files[0]) {
+            handleImageFile(files[0], targetTask);
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         TASK 2 TEXT HIGHLIGHTER
+         ------------------------------------------------------------------------ */
+      function highlightSelectionInTask2() {
+        const selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+          showToast("Select some text inside the Task 2 prompt box first.");
+          return;
+        }
+        const range = selection.getRangeAt(0);
+        if (!el.t2PromptDisplay.contains(range.commonAncestorContainer)) {
+          showToast("Please select text inside the Task 2 prompt box.");
+          return;
+        }
+        try {
+          const mark = document.createElement("mark");
+          mark.className = "highlight-mark";
+          range.surroundContents(mark);
+          selection.removeAllRanges();
+          state.t2PromptHTML = el.t2PromptDisplay.innerHTML;
+          saveState();
+        } catch (err) {
+          showToast("Please highlight within a single paragraph.");
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         RESIZABLE SPLIT PANE
+         ------------------------------------------------------------------------ */
+      function setupResizer() {
+        let isDragging = false;
+
+        el.resizer.addEventListener("mousedown", () => {
+          isDragging = true;
+          el.resizer.classList.add("dragging");
+          document.body.style.cursor = "col-resize";
+          document.body.style.userSelect = "none";
+        });
+
+        document.addEventListener("mousemove", (e) => {
+          if (!isDragging) return;
+          const rect = el.workspace.getBoundingClientRect();
+          const percent = ((e.clientX - rect.left) / rect.width) * 100;
+          const clamped = Math.min(72, Math.max(25, percent));
+          el.leftPane.style.width = clamped + "%";
+        });
+
+        document.addEventListener("mouseup", () => {
+          if (!isDragging) return;
+          isDragging = false;
+          el.resizer.classList.remove("dragging");
+          document.body.style.cursor = "";
+          document.body.style.userSelect = "";
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         EXPORT & CLIPBOARD (using document.execCommand('copy'))
+         ------------------------------------------------------------------------ */
+      function buildExportText() {
+        const c1 = countWords(state.t1Essay);
+        const c2 = countWords(state.t2Essay);
+        const elapsed = formatTime(state.timerDuration - state.timerRemaining);
+        return [
+          "IELTS ACADEMIC WRITING PRACTICE — EXPORT",
+          `Time Elapsed: ${elapsed}`,
+          "============================================================",
+          `WRITING TASK 1 (${c1} words)`,
+          "------------------------------------------------------------",
+          "Prompt:",
+          state.t1Prompt.trim(),
+          "",
+          "Response:",
+          state.t1Essay.trim() || "(No response written)",
+          "",
+          "============================================================",
+          `WRITING TASK 2 (${c2} words)`,
+          "------------------------------------------------------------",
+          "Prompt:",
+          state.t2Prompt.trim(),
+          "",
+          "Response:",
+          state.t2Essay.trim() || "(No response written)"
+        ].join("\n");
+      }
+
+      function copyTextSafe(text) {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand("copy");
+          showToast("All responses copied to clipboard!");
+        } catch (err) {
+          showToast("Unable to copy automatically.");
+        }
+        document.body.removeChild(temp);
+      }
+
+      /* ------------------------------------------------------------------------
+         EVENT LISTENERS
+         ------------------------------------------------------------------------ */
+      el.tabTask1.addEventListener("click", () => {
+        state.activeTask = 1;
+        renderActiveTask();
+        saveState();
+      });
+
+      el.tabTask2.addEventListener("click", () => {
+        state.activeTask = 2;
+        renderActiveTask();
+        saveState();
+      });
+
+      // Timer Events
+      el.timerToggleBtn.addEventListener("click", toggleTimer);
+      el.timerResetBtn.addEventListener("click", () => {
+        stopTimer();
+        state.timerRemaining = state.timerDuration;
+        renderTimer();
+        saveState();
+      });
+
+      el.timerPreset.addEventListener("change", (e) => {
+        stopTimer();
+        state.timerDuration = parseInt(e.target.value, 10);
+        state.timerRemaining = state.timerDuration;
+        renderTimer();
+        saveState();
+      });
+
+      // Theme & Text Size
+      el.themeSelect.addEventListener("change", (e) => {
+        state.theme = e.target.value;
+        renderThemeAndSize();
+        saveState();
+      });
+
+      el.textSizeSelect.addEventListener("change", (e) => {
+        state.textSize = e.target.value;
+        renderThemeAndSize();
+        saveState();
+      });
+
+      // Task 1 Prompt & Image Controls
+      el.t1ToggleEditBtn.addEventListener("click", () => {
+        state.t1EditMode = !state.t1EditMode;
+        renderTask1Prompt();
+        saveState();
+      });
+
+      el.t1PromptInput.addEventListener("input", (e) => {
+        state.t1Prompt = e.target.value;
+        el.t1PromptDisplay.textContent = state.t1Prompt;
+        saveState();
+      });
+
+      el.t1ZoomInBtn.addEventListener("click", () => {
+        t1Zoom = Math.min(2.5, +(t1Zoom + 0.2).toFixed(2));
+        applyT1Zoom();
+      });
+
+      el.t1ZoomOutBtn.addEventListener("click", () => {
+        t1Zoom = Math.max(0.4, +(t1Zoom - 0.2).toFixed(2));
+        applyT1Zoom();
+      });
+
+      el.t1ZoomResetBtn.addEventListener("click", () => {
+        t1Zoom = 1;
+        applyT1Zoom();
+      });
+
+      el.t1FullscreenBtn.addEventListener("click", () => {
+        if (!state.t1Image) return;
+        el.lightboxImg.src = state.t1Image;
+        el.lightbox.classList.add("open");
+      });
+
+      el.t1ReplaceImgBtn.addEventListener("click", () => el.t1FileInput.click());
+      el.t1RemoveImgBtn.addEventListener("click", () => {
+        state.t1Image = "";
+        t1Zoom = 1;
+        renderTask1Image();
+        saveState();
+        showToast("Task 1 image removed.");
+      });
+
+      // Task 2 Prompt, Samples, Highlighter & Image
+      el.t2ToggleEditBtn.addEventListener("click", () => {
+        state.t2EditMode = !state.t2EditMode;
+        renderTask2Prompt();
+        saveState();
+      });
+
+      el.t2SampleSelect.addEventListener("change", (e) => {
+        const idx = e.target.value;
+        if (idx === "") return;
+        state.t2Prompt = TASK2_SAMPLES[Number(idx)];
+        state.t2PromptHTML = "";
+        renderTask2Prompt();
+        saveState();
+        showToast("Sample Task 2 prompt loaded.");
+      });
+
+      el.t2PromptInput.addEventListener("input", (e) => {
+        state.t2Prompt = e.target.value;
+        state.t2PromptHTML = "";
+        el.t2PromptDisplay.textContent = state.t2Prompt;
+        saveState();
+      });
+
+      el.t2HighlightBtn.addEventListener("click", highlightSelectionInTask2);
+      el.t2ClearHighlightBtn.addEventListener("click", () => {
+        state.t2PromptHTML = "";
+        el.t2PromptDisplay.textContent = state.t2Prompt;
+        saveState();
+        showToast("Highlights cleared.");
+      });
+
+      el.t2FullscreenBtn.addEventListener("click", () => {
+        if (!state.t2Image) return;
+        el.lightboxImg.src = state.t2Image;
+        el.lightbox.classList.add("open");
+      });
+
+      el.t2RemoveImgBtn.addEventListener("click", () => {
+        state.t2Image = "";
+        renderTask2Image();
+        saveState();
+        showToast("Task 2 image removed.");
+      });
+
+      // Essay Textareas
+      el.t1Essay.addEventListener("input", (e) => {
+        state.t1Essay = e.target.value;
+        renderWordCounts();
+        saveState();
+      });
+
+      el.t2Essay.addEventListener("input", (e) => {
+        state.t2Essay = e.target.value;
+        renderWordCounts();
+        saveState();
+      });
+
+      // Lightbox Close
+      el.lightbox.addEventListener("click", () => {
+        el.lightbox.classList.remove("open");
+      });
+
+      // Export Modal
+      el.finishExportBtn.addEventListener("click", () => {
+        el.expT1Words.textContent = countWords(state.t1Essay);
+        el.expT2Words.textContent = countWords(state.t2Essay);
+        el.expTimeElapsed.textContent = formatTime(state.timerDuration - state.timerRemaining);
+        el.expT1Preview.textContent = state.t1Essay.trim() || "(No Task 1 response written yet)";
+        el.expT2Preview.textContent = state.t2Essay.trim() || "(No Task 2 response written yet)";
+        el.exportModal.classList.add("open");
+      });
+
+      el.closeExportModalBtn.addEventListener("click", () => el.exportModal.classList.remove("open"));
+      el.copyAllBtn.addEventListener("click", () => copyTextSafe(buildExportText()));
+      el.printPdfBtn.addEventListener("click", () => window.print());
+
+      el.downloadTxtBtn.addEventListener("click", () => {
+        const blob = new Blob([buildExportText()], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ielts-writing-practice.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Downloaded as .txt file.");
+      });
+
+      // Reset Confirmation Modal
+      el.resetAllBtn.addEventListener("click", () => el.resetModal.classList.add("open"));
+      el.closeResetModalBtn.addEventListener("click", () => el.resetModal.classList.remove("open"));
+      el.cancelResetBtn.addEventListener("click", () => el.resetModal.classList.remove("open"));
+
+      el.confirmResetBtn.addEventListener("click", () => {
+        stopTimer();
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          activeTask: 1,
+          theme: state.theme,
+          textSize: state.textSize,
+          t1Prompt: DEFAULT_T1_PROMPT,
+          t1Essay: "",
+          t1Image: "",
+          t1EditMode: false,
+          t2Prompt: TASK2_SAMPLES[0],
+          t2PromptHTML: "",
+          t2Essay: "",
+          t2Image: "",
+          t2EditMode: false,
+          timerDuration: 3600,
+          timerRemaining: 3600,
+          timerRunning: false
+        };
+        t1Zoom = 1;
+        el.t2SampleSelect.value = "";
+        renderAll();
+        el.resetModal.classList.remove("open");
+        showToast("Session reset.");
+      });
+
+      // Close modals on Escape key
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          el.exportModal.classList.remove("open");
+          el.resetModal.classList.remove("open");
+          el.lightbox.classList.remove("open");
+        }
+      });
+
+      // Initialize
+      setupDropzone(el.t1Dropzone, el.t1FileInput, 1);
+      setupDropzone(el.t2Dropzone, el.t2FileInput, 2);
+      setupResizer();
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
