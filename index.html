@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IELTS Writing Practice Platform — Computer-Delivered</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e11d48'/%3E%3Cpath d='M8 6.5A1.5 1.5 0 0 1 9.5 5h8.2a1.5 1.5 0 0 1 1.06.44l3.8 3.8a1.5 1.5 0 0 1 .44 1.06v15.2a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 8 25.5v-19z' fill='%23ffffff' fill-opacity='0.18' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M11.5 11.5h6M11.5 15h4.5M11.5 18.5h3.5' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M25.5 15.5l-6.8 6.8-2.2.7.7-2.2 6.8-6.8a1.06 1.06 0 0 1 1.5 1.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & THEMES (Standard Light, Dark Mode, High Contrast)
@@ -151,6 +152,27 @@
       display: flex;
       align-items: center;
       gap: 10px;
+    }
+
+    .brand-logo-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      display: block;
+      border-radius: 7px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    [data-theme="high-contrast"] .brand-logo-icon .logo-bg {
+      fill: #ffff00;
+    }
+
+    [data-theme="high-contrast"] .brand-logo-icon .logo-stroke {
+      stroke: #000000;
+    }
+
+    [data-theme="high-contrast"] .brand-logo-icon .logo-fill {
+      fill: #000000;
     }
 
     .brand-badge {
@@ -917,6 +939,12 @@
     <!-- ==================== TOP EXAM HEADER ==================== -->
     <header class="exam-header">
       <div class="brand-group">
+        <svg class="brand-logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
+          <rect class="logo-bg" width="32" height="32" rx="7" fill="#e11d48" />
+          <path class="logo-stroke" d="M8 6.5A1.5 1.5 0 0 1 9.5 5h8.2a1.5 1.5 0 0 1 1.06.44l3.8 3.8a1.5 1.5 0 0 1 .44 1.06v15.2a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 8 25.5v-19z" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+          <path class="logo-stroke" d="M11.5 11.5h6M11.5 15h4.5M11.5 18.5h3.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+          <path class="logo-fill" d="M25.5 15.5l-6.8 6.8-2.2.7.7-2.2 6.8-6.8a1.06 1.06 0 0 1 1.5 1.5z" fill="#ffffff" />
+        </svg>
         <span class="brand-badge">IELTS</span>
         <div>
           <div class="brand-title">Academic Writing Practice</div>
